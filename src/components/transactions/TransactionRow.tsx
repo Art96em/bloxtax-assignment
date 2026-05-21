@@ -20,21 +20,17 @@ export function TransactionRow({ transaction }: TransactionRowProps) {
         </span>
       </td>
 
-      <td className="hidden sm:table-cell p-4">
-        {transaction.network || "-"}
-      </td>
+      <td className="hidden sm:table-cell p-4">{transaction.network || "-"}</td>
 
       <td className="p-4 whitespace-normal wrap-break-word md:hidden">
         <div className="flex flex-col gap-1 text-left text-sm">
           <div className="flex items-center gap-2 text-emerald-300 max-w-30 truncate">
-            <span className="text-sm">▲</span>
             <span className="font-medium">
               <span className="sr-only">Buy:</span>
               {formatNumber(transaction.buyAmount, transaction.buyCurrency)}
             </span>
           </div>
           <div className="flex items-center gap-2 text-rose-300 max-w-30 truncate">
-            <span className="text-sm">▼</span>
             <span className="font-medium">
               <span className="sr-only">Sell:</span>
               {formatNumber(transaction.sellAmount, transaction.sellCurrency)}

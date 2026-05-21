@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState, type ChangeEvent } from "react";
 
 import { Button } from "../ui/button";
 import { Input } from "../ui/input";
@@ -11,6 +11,7 @@ import {
 } from "../ui/select";
 import { formatKey } from "@/lib/utils";
 import { METHODS, NETWORKS, type Methods, type Networks } from "@/types/table";
+import { useDebouncedCallback } from "@/hooks/useDebouncedCallback";
 
 interface TransactionsFiltersProps {
   method: Methods | null;
@@ -38,6 +39,21 @@ export function TransactionsFilters({
   onFullExport,
 }: TransactionsFiltersProps) {
   const [exportValue, setExportValue] = useState("");
+  const [internalSearch, setInternalSearch] = useState(search);
+
+  const debouncedOnSearchChange = useDebouncedCallback((nextSearch: string) => {
+    onSearchChange(nextSearch);
+  }, 500);
+
+  useEffect(() => {
+    setInternalSearch(search);
+  }, [search]);
+
+  const handleSearchChange = (event: ChangeEvent<HTMLInputElement>) => {
+    const nextSearch = event.target.value;
+    setInternalSearch(nextSearch);
+    debouncedOnSearchChange(nextSearch);
+  };
 
   const handleExportChange = (value: string | null) => {
     if (value === "csv-current") {
@@ -63,8 +79,8 @@ export function TransactionsFilters({
       }}
     >
       <Input
-        value={search}
-        onChange={(event) => onSearchChange(event.target.value)}
+        value={internalSearch}
+        onChange={handleSearchChange}
         placeholder="Search sender address..."
         className="w-full sm:w-65 bg-zinc-900 border border-zinc-800 rounded-xl px-4 py-3 outline-none focus:border-zinc-600"
       />
