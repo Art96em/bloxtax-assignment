@@ -6,8 +6,9 @@ A crypto transaction dashboard with filtering, sorting, pagination, and Excel ex
 
 - **Data table** — view crypto transactions in a responsive tabular format
 - **Server-side pagination** — efficient data fetching with configurable page size
-- **Filtering & sorting** — filter by network, method, addresses, currencies, and dates; sort by date, method, network, buy/sell amount;
-- **Excel export** — export current view or full filtered dataset
+- **Filtering & sorting** — filter by network, method, sender/receiver address, currencies, and dates; sort by date, method, network, buy/sell amount
+- **CSV export** — export current view or full filtered dataset
+- **Debounced search** — fast typing experience while searching sender address
 - **Responsive design** — works on desktop and mobile devices
 - **Hot reload** — instant browser updates during development
 
@@ -107,3 +108,4 @@ bun build src/index.ts
 - The project uses Bun's built-in bundler — no Webpack or Vite configuration needed
 - `.env` files are automatically loaded by Bun
 - CSS is bundled by Bun and includes Tailwind CSS processing
+- Custom table scrollbar styles are included for better desktop UX
