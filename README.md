@@ -1,73 +1,109 @@
-# Bloxtax — Full-stack Technical Assignment
+# Bloxtax Transactions
 
-Build a single-page application that renders crypto transaction data stored in the provided SQLite database.
+A crypto transaction dashboard with filtering, sorting, pagination, and Excel export functionality.
 
----
+## Features
 
-## Overview
+- **Data table** — view crypto transactions in a responsive tabular format
+- **Server-side pagination** — efficient data fetching with configurable page size
+- **Filtering & sorting** — filter by network, method, addresses, currencies, and dates; sort by date, method, network, buy/sell amount;
+- **Excel export** — export current view or full filtered dataset
+- **Responsive design** — works on desktop and mobile devices
+- **Hot reload** — instant browser updates during development
 
-Your task is to build one page containing a data table over the `Transactions` dataset. The database is already populated and shipped with this repository — no external data source or seeding step is required.
-
-You may use the included starter stack or any other stack of your choice, as long as the deliverable meets the requirements below and consumes the same dataset.
-
----
-
-## Requirements
-
-### Required
-
-- **Data table** — display crypto transactions in a tabular view on a single page.
-- **Server-side pagination or infinite scroll** — data must be fetched in pages from the server; the full dataset must not be loaded into the client at once.
-- **Excel export** — provide an option to export the data (current view or full dataset) to a spreadsheet file. This must be implemented **without any third-party dependencies** — no `xlsx`, `exceljs`, `sheetjs`, or similar libraries. Write the file format directly.
-- **Responsive layout** — the page must be usable on both desktop and mobile viewports.
-
-### Nice to have
-
-- Column filtering.
-- Column sorting.
-
----
-
-## Provided starter
-
-The repository contains an optional starter stack:
+## Tech Stack
 
 | Layer    | Technology                                      |
 | -------- | ----------------------------------------------- |
 | Runtime  | [Bun](https://bun.sh)                           |
 | Frontend | React 19, served via `Bun.serve()` HTML imports |
-| Styling  | Tailwind CSS v4, shadcn/ui primitives           |
-| Database | SQLite via `bun:sqlite` + Drizzle ORM           |
-| Bundler  | Built into Bun — no Vite or Webpack             |
+| Styling  | Tailwind CSS v4, shadcn/ui components           |
+| Database | SQLite + Drizzle ORM                            |
+| Bundler  | Built into Bun                                  |
 
-### Getting started
+## Prerequisites
 
-**Prerequisites:** Bun ≥ 1.3 — install from [bun.sh](https://bun.sh).
+- **Bun ≥ 1.3** — [Install here](https://bun.sh)
+
+## Installation
 
 ```bash
+# Clone or navigate to the project directory
+cd technical-assignment
+
 # Install dependencies
 bun install
+```
 
-# Start the development server (with HMR)
+## Running the Project
+
+```bash
+# Start development server with hot reload
 bun run dev
 ```
 
-The app will be available at `http://localhost:3000`.
+The app will be available at **`http://localhost:3000`**
 
-`.env` is loaded automatically by Bun. The database file is committed to the repository at `src/api/database/database.db` and is ready to use — no migration or seeding is needed to get started.
+## Project Structure
 
----
+```
+src/
+├── index.ts              # Bun server entry point
+├── index.html            # HTML template
+├── frontend.tsx          # React root component
+├── App.tsx               # Main app component
+├── api/
+│   ├── client.ts         # API client utilities
+│   ├── transactions.ts   # Transaction API methods
+│   └── database/         # Database setup & schema
+├── components/
+│   ├── transactions/     # Table, filters, pagination, grid
+│   └── ui/               # shadcn/ui components
+├── hooks/                # Custom React hooks
+├── lib/                  # Utilities (CSV export)
+└── types/                # TypeScript types
+```
 
-## Using your own stack
+## API Endpoints
 
-You may use any framework, runtime. The following constraints apply regardless of the stack chosen:
+### `GET /api/transactions`
 
-- The same `database.db` file (or an equivalent import of the same data) must be used.
-- All items in the **Required** section above must be met.
-- The zero-dependency rule for Excel export applies unconditionally.
+Fetch transactions with filtering, sorting, and pagination.
 
----
+**Query Parameters:**
 
-## Deliverable
+- `network` — filter by network (e.g., "ethereum")
+- `method` — filter by method
+- `senderAddress` — search by sender address
+- `receiverAddress` — search by receiver address
+- `txHash` — search by transaction hash
+- `buyCurrency` — filter by buy currency
+- `sellCurrency` — filter by sell currency
+- `dateFrom` — filter from date (ISO 8601)
+- `dateTo` — filter to date (ISO 8601)
+- `sortBy` — sort field (default: "date")
+- `order` — sort order: "asc" or "desc" (default: "desc")
+- `page` — page number (default: 1)
+- `limit` — items per page (default: 20)
 
-A runnable project with a `README` that explains how to install and start it.
+**Example:**
+
+```
+GET /api/transactions?network=ethereum&page=1&limit=20&sortBy=date&order=desc
+```
+
+## Database
+
+The SQLite database is pre-populated and included in the repository at `src/api/database/database.db`. No migration or seeding is required.
+
+## Building for Production
+
+```bash
+bun build src/index.ts
+```
+
+## Notes
+
+- The project uses Bun's built-in bundler — no Webpack or Vite configuration needed
+- `.env` files are automatically loaded by Bun
+- CSS is bundled by Bun and includes Tailwind CSS processing

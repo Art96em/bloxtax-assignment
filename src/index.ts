@@ -33,6 +33,9 @@ const server = serve({
         const page = Number(url.searchParams.get("page") || 1);
         const limit = Number(url.searchParams.get("limit") || 20);
 
+        // const offset =
+        //   page && limit ? (Number(page) - 1) * Number(limit) : null;
+
         const offset = (page - 1) * limit;
         const filters = [];
 
@@ -88,6 +91,23 @@ const server = serve({
           sortableFields[sortBy as keyof typeof sortableFields] ||
           transactions.date;
 
+        // const data =
+        //   limit && offset
+        //     ? await db
+        //         .select()
+        //         .from(transactions)
+        //         .where(filters.length ? and(...filters) : undefined)
+        //         .orderBy(order === "asc" ? asc(orderColumn) : desc(orderColumn))
+        //         .limit(Number(limit))
+        //         .offset(Number(offset))
+        //     : await db
+        //         .select()
+        //         .from(transactions)
+        //         .where(filters.length ? and(...filters) : undefined)
+        //         .orderBy(
+        //           order === "asc" ? asc(orderColumn) : desc(orderColumn),
+        //         );
+
         const data = await db
           .select()
           .from(transactions)
@@ -111,7 +131,7 @@ const server = serve({
             total,
             page,
             limit,
-            totalPages: Math.ceil(total / limit),
+            totalPages: limit ? Math.ceil(total / Number(limit)) : 1,
           },
           filters: {
             network,

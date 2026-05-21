@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 
-import { exportToCsv } from "@/lib/utils";
+import { exportToCsv, exportAllTransactionsByFilters } from "@/lib/utils";
 import { type Methods, type Networks, type OrderType } from "@/types/table";
 import { useTransactions } from "@/hooks/useTransactions";
 import { TransactionsFilters } from "./TransactionsFilters";
@@ -113,7 +113,10 @@ function TransactionsTable() {
   }, [network, method, search, sortBy, order, page, limit]);
 
   const { data: transactionsData, isLoading, error } = useTransactions(query);
-  const totalPages = transactionsData?.pagination.totalPages || 1;
+  const [savedTotalPages, setSavedTotalPages] = useState(1);
+
+  const totalPages =
+    transactionsData?.pagination?.totalPages ?? savedTotalPages;
   const isExportDisabled =
     !transactionsData?.data || transactionsData.data.length === 0;
 
@@ -126,6 +129,12 @@ function TransactionsTable() {
     setSortBy(field);
     setOrder("desc");
   };
+
+  useEffect(() => {
+    if (transactionsData?.pagination?.totalPages != null) {
+      setSavedTotalPages(transactionsData.pagination.totalPages);
+    }
+  }, [transactionsData?.pagination?.totalPages]);
 
   return (
     <div className="h-screen bg-zinc-950 text-white p-6 overflow-hidden w-full">
@@ -163,6 +172,11 @@ function TransactionsTable() {
           onExport={() => {
             if (transactionsData?.data) {
               exportToCsv(transactionsData.data);
+            }
+          }}
+          onFullExport={() => {
+            if (transactionsData?.data) {
+              exportAllTransactionsByFilters(query);
             }
           }}
         />

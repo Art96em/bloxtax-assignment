@@ -1,6 +1,8 @@
-import type { Transaction } from "@/types/table";
 import { type ClassValue, clsx } from "clsx";
 import { twMerge } from "tailwind-merge";
+
+import type { Transaction } from "@/types/table";
+import { getTransactions } from "@/api/transactions";
 
 export function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs));
@@ -24,7 +26,7 @@ export function formatNumber(value: number | null, currency?: string | null) {
   return currency ? `${formatted} ${currency}` : formatted;
 }
 
-export const exportToCsv = (rows: Transaction[]) => {
+export const exportToCsv = async (rows: Transaction[]) => {
   const headers = [
     "ID",
     "Date",
@@ -56,6 +58,35 @@ export const exportToCsv = (rows: Transaction[]) => {
     ),
   ].join("\n");
 
+  const filename = "transactions.csv";
+
+  if (typeof window !== "undefined" && "showSaveFilePicker" in window) {
+    try {
+      const pickerOptions = {
+        suggestedName: filename,
+        types: [
+          {
+            description: "CSV File",
+            accept: { "text/csv": [".csv"] },
+          },
+        ],
+      } as const;
+
+      const handle = await (window as any).showSaveFilePicker(pickerOptions);
+      const writable = await handle.createWritable();
+      await writable.write(csvContent);
+      await writable.close();
+      return;
+    } catch (error) {
+      const isAbortError =
+        error instanceof DOMException && error.name === "AbortError";
+      if (isAbortError) {
+        return;
+      }
+      // fallback to download if the picker is not available or another unexpected error occurs
+    }
+  }
+
   const blob = new Blob([csvContent], {
     type: "text/csv;charset=utf-8;",
   });
@@ -64,7 +95,7 @@ export const exportToCsv = (rows: Transaction[]) => {
 
   const link = document.createElement("a");
   link.href = url;
-  link.download = "transactions.csv";
+  link.download = filename;
 
   document.body.appendChild(link);
   link.click();
@@ -73,3 +104,17 @@ export const exportToCsv = (rows: Transaction[]) => {
 
   URL.revokeObjectURL(url);
 };
+
+export async function exportAllTransactionsByFilters(query: string) {
+  const params = new URLSearchParams(query.replace(/^\?/, ""));
+  params.delete("page");
+  params.delete("limit");
+
+  const newQuery = new URLSearchParams(params);
+
+  const response = await getTransactions(newQuery.toString());
+
+  const allTransactions: Transaction[] = [...response.data];
+
+  await exportToCsv(allTransactions);
+}

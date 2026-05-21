@@ -118,3 +118,27 @@
     @apply bg-background text-foreground;
   }
 }
+
+.table-scrollbar::-webkit-scrollbar {
+  height: 8px;
+}
+
+.table-scrollbar::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.table-scrollbar::-webkit-scrollbar-thumb {
+  background: oklch(0.4 0 0 / 40%);
+  border-radius: 4px;
+  transition: background 0.3s;
+}
+
+.table-scrollbar::-webkit-scrollbar-thumb:hover {
+  background: oklch(0.5 0 0 / 60%);
+}
+
+.table-scrollbar {
+  scrollbar-color: oklch(0.4 0 0 / 40%) transparent;
+  scrollbar-width: thin;
+}
+

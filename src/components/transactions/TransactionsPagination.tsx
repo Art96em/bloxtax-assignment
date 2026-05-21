@@ -22,13 +22,13 @@ export function TransactionsPagination({
   onPageChange,
   onLimitChange,
 }: TransactionsPaginationProps) {
+
   return (
     <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-      <div className="text-zinc-400 text-sm">
-        {totalPages ? `Page ${page} of ${totalPages}` : ""}
-      </div>
-
-      <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
+      <div className="flex justify-between items-center gap-2">
+        <div className="text-zinc-400 text-sm">
+          {totalPages ? `Page ${page} of ${totalPages}` : ""}
+        </div>
         <Select
           name="limit"
           defaultValue="20"
@@ -38,13 +38,15 @@ export function TransactionsPagination({
           <SelectTrigger className="w-25" id="limit">
             <SelectValue placeholder="Limit" />
           </SelectTrigger>
-          <SelectContent align="start">
+          <SelectContent align="start" side="inline-end">
             <SelectItem value="10">10</SelectItem>
             <SelectItem value="20">20</SelectItem>
             <SelectItem value="50">50</SelectItem>
           </SelectContent>
         </Select>
+      </div>
 
+      <div className="flex justify-between items-center gap-2">
         <Button
           disabled={page === 1}
           onClick={() => onPageChange(page - 1)}

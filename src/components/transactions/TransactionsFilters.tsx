@@ -1,3 +1,5 @@
+import { useState } from "react";
+
 import { Button } from "../ui/button";
 import { Input } from "../ui/input";
 import {
@@ -8,12 +10,7 @@ import {
   SelectValue,
 } from "../ui/select";
 import { formatKey } from "@/lib/utils";
-import {
-  METHODS,
-  NETWORKS,
-  type Methods,
-  type Networks,
-} from "@/types/table";
+import { METHODS, NETWORKS, type Methods, type Networks } from "@/types/table";
 
 interface TransactionsFiltersProps {
   method: Methods | null;
@@ -25,7 +22,8 @@ interface TransactionsFiltersProps {
   onSearchChange: (search: string) => void;
   onReset: () => void;
   onExport: () => void;
-};
+  onFullExport: () => void;
+}
 
 export function TransactionsFilters({
   method,
@@ -37,7 +35,22 @@ export function TransactionsFilters({
   onSearchChange,
   onReset,
   onExport,
+  onFullExport,
 }: TransactionsFiltersProps) {
+  const [exportValue, setExportValue] = useState("");
+
+  const handleExportChange = (value: string | null) => {
+    if (value === "csv-current") {
+      onExport();
+    }
+
+    if (value === "csv-all") {
+      onFullExport();
+    }
+
+    setExportValue("");
+  };
+
   return (
     <form
       className="flex flex-col gap-3 mb-4 justify-center sm:flex-row sm:flex-wrap sm:items-end"
@@ -53,7 +66,7 @@ export function TransactionsFilters({
         value={search}
         onChange={(event) => onSearchChange(event.target.value)}
         placeholder="Search sender address..."
-        className="w-full sm:w-[260px] bg-zinc-900 border border-zinc-800 rounded-xl px-4 py-3 outline-none focus:border-zinc-600"
+        className="w-full sm:w-65 bg-zinc-900 border border-zinc-800 rounded-xl px-4 py-3 outline-none focus:border-zinc-600"
       />
 
       <Select
@@ -98,28 +111,48 @@ export function TransactionsFilters({
         </SelectContent>
       </Select>
 
-      <Button
-        type="submit"
-        className="w-full sm:w-auto bg-white text-black rounded-xl px-4 py-3 font-medium hover:opacity-90 transition"
-      >
-        Submit
-      </Button>
+      <div className="flex flex-nowrap gap-2 items-center w-full md:w-auto min-w-0">
+        <Button
+          type="submit"
+          className="w-full shrink sm:w-1/3 md:w-auto bg-white text-black rounded-xl font-medium hover:opacity-90 transition"
+        >
+          Submit
+        </Button>
 
-      <Button
-        type="reset"
-        className="w-full sm:w-auto bg-white text-black rounded-xl px-4 py-3 font-medium hover:opacity-90 transition"
-      >
-        Reset filters
-      </Button>
+        <Button
+          type="reset"
+          className="w-full shrink sm:w-1/3 md:w-auto bg-white text-black rounded-xl font-medium hover:opacity-90 transition"
+        >
+          Reset filters
+        </Button>
 
-      <Button
-        type="button"
-        onClick={onExport}
-        disabled={isExportDisabled}
-        className="w-full sm:w-auto bg-green-500 text-black rounded-xl px-4 py-3 font-medium hover:opacity-90 transition"
-      >
-        Download CSV
-      </Button>
+        <Select
+          name="export"
+          defaultValue=""
+          value={exportValue}
+          onValueChange={handleExportChange}
+          disabled={isExportDisabled}
+        >
+          <SelectTrigger
+            className="w-full shrink relative justify-center pr-6 sm:w-1/3 md:w-auto bg-emerald-400 text-black rounded-xl font-medium hover:bg-emerald-400 transition [&_svg]:absolute [&_svg]:right-3"
+            id="export"
+            size="default"
+          >
+            <SelectValue
+              className="flex justify-center align-center"
+              placeholder="Export..."
+            />
+          </SelectTrigger>
+          <SelectContent align="center" side="bottom">
+            <SelectItem value="csv-current" className="text-foreground">
+              current page
+            </SelectItem>
+            <SelectItem value="csv-all" className="text-foreground">
+              all pages
+            </SelectItem>
+          </SelectContent>
+        </Select>
+      </div>
     </form>
   );
 }
